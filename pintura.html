@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<title>Jogo das Coordenadas</title>
+
+<style>  
+a{
+    font-family: 'Courier New', Courier, monospace;
+    margin-top:20px;
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    background:#c92727;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+a:hover{
+    background:#07da9b;
+}
+</style>
+</head>
+<div>
+    <a href="index.html" class="meu-botao">Voltar para o Inicio</a>
+</div>
+<body class="bg-gray-100 min-h-screen p-6">
+
+<div class="max-w-6xl mx-auto">
+
+<h1 class="text-3xl font-bold text-center mb-6">
+Jogo das Coordenadas
+</h1>
+
+<div class="bg-white p-4 rounded-xl shadow mb-6">
+
+<h2 class="font-bold text-xl mb-2">
+Escolha uma Cor
+</h2>
+
+<div id="colorContainer"
+class="grid grid-cols-4 md:grid-cols-6 gap-3">
+</div>
+
+</div>
+
+<div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded mb-6">
+
+<p class="font-bold">
+Instrução:
+</p>
+
+<p id="instruction">
+Escolha uma cor para começar.
+</p>
+
+</div>
+
+<div id="board"
+class="grid grid-cols-4 gap-1 bg-gray-800 p-1 rounded-lg">
+</div>
+
+<div class="text-center mt-6">
+
+<button
+id="restartBtn"
+class="hidden bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+Reiniciar Jogo
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const colors = [
+"red",
+"blue",
+"green",
+"yellow",
+"purple",
+"orange",
+"pink",
+"cyan",
+"lime",
+"brown",
+"gray",
+"black"
+];
+
+const figures = [
+"✈️",
+"🍎",
+"🐜",
+"🏐",
+"🐝",
+"🐱",
+"🥣",
+"🎂",
+"🍩",
+"🍬",
+"🌸",
+"🏈"
+];
+
+const board = document.getElementById("board");
+const colorContainer = document.getElementById("colorContainer");
+const instruction = document.getElementById("instruction");
+const restartBtn = document.getElementById("restartBtn");
+
+let gameData = [];
+let currentColor = null;
+let paintedCount = 0;
+
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+function coord(index) {
+
+    const col = ["A","B","C"][index % 3];
+    const row = Math.floor(index / 3) + 1;
+
+    return col + row;
+}
+
+function generateGame() {
+
+    board.innerHTML = "";
+    colorContainer.innerHTML = "";
+
+    paintedCount = 0;
+    currentColor = null;
+
+    const shuffledFigures = shuffle(figures);
+    const shuffledColors = shuffle(colors);
+
+    gameData = [];
+
+    for(let i=0;i<12;i++){
+
+        gameData.push({
+            figure: shuffledFigures[i],
+            color: shuffledColors[i],
+            painted:false
+        });
+
+    }
+
+    createBoard();
+    createColorButtons();
+
+    instruction.textContent =
+    "Escolha uma cor para começar.";
+
+    restartBtn.classList.add("hidden");
+}
+
+function createBoard(){
+
+    const headers = ["", "A", "B", "C"];
+
+    headers.forEach(text=>{
+
+        const cell = document.createElement("div");
+
+        cell.className =
+        "bg-gray-300 h-16 flex items-center justify-center font-bold text-xl";
+
+        cell.textContent = text;
+
+        board.appendChild(cell);
+
+    });
+
+    let index = 0;
+
+    for(let row=1; row<=4; row++){
+
+        const rowLabel = document.createElement("div");
+
+        rowLabel.className =
+        "bg-gray-300 h-20 flex items-center justify-center font-bold text-xl";
+
+        rowLabel.textContent = row;
+
+        board.appendChild(rowLabel);
+
+        for(let col=0; col<3; col++){
+
+            const item = gameData[index];
+
+            const cell = document.createElement("div");
+
+            cell.className =
+            "bg-white h-20 flex items-center justify-center text-4xl cursor-pointer transition";
+
+            cell.dataset.index = index;
+
+            cell.textContent = item.figure;
+
+            cell.addEventListener("click", paintCell);
+
+            board.appendChild(cell);
+
+            index++;
+        }
+    }
+}
+
+function createColorButtons(){
+
+    gameData.forEach(item=>{
+
+        const btn = document.createElement("button");
+
+        btn.className =
+        "h-12 rounded-lg border-2 border-black text-white font-bold capitalize";
+
+        btn.style.backgroundColor = item.color;
+
+        btn.textContent = item.color;
+
+        btn.onclick = () => {
+
+            currentColor = item.color;
+
+            const targetIndex =
+            gameData.findIndex(
+                x=>x.color===currentColor && !x.painted
+            );
+
+            if(targetIndex !== -1){
+
+                instruction.textContent =
+                `Pinte a figura localizada em ${coord(targetIndex)}.`;
+
+            }
+
+        };
+
+        colorContainer.appendChild(btn);
+
+    });
+
+}
+
+function paintCell(e){
+
+    if(!currentColor) return;
+
+    const index =
+    Number(e.currentTarget.dataset.index);
+
+    const item = gameData[index];
+
+    if(item.color !== currentColor){
+        alert("Figura incorreta!");
+        return;
+    }
+
+    if(item.painted) return;
+
+    item.painted = true;
+
+    e.currentTarget.style.backgroundColor =
+    currentColor;
+
+    e.currentTarget.style.color =
+    currentColor === "black" ? "white" : "black";
+
+    paintedCount++;
+
+    currentColor = null;
+
+    instruction.textContent =
+    "Escolha outra cor.";
+
+    if(paintedCount === 12){
+
+        instruction.textContent =
+        "Parabéns! Todas as figuras foram pintadas.";
+
+        restartBtn.classList.remove("hidden");
+    }
+
+}
+
+restartBtn.addEventListener("click", generateGame);
+
+generateGame();
+
+</script>
+
+</body>
+</html>
